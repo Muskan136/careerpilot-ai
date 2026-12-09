@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CareerPilot AI — Resume Match & AI Mock Interviews</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Fraunces:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{--bg:#0B0A1A;--card:rgba(255,255,255,.06);--ink:#F2EFFF;--mute:#A9A3C8;--a:#8B7BFF;--b:#3FE0C5;--n:#FF6B8A;--line:rgba(255,255,255,.12)}
+:root{--bg:#0B0A1A;--card:rgba(255,255,255,.06);--ink:#F2EFFF;--mute:#A9A3C8;--a:#1F5C4A;--b:#B4833C;--n:#FF6B8A;--line:rgba(255,255,255,.12)}
 [data-theme=light]{--bg:#F4F1FF;--card:rgba(255,255,255,.75);--ink:#1B1740;--mute:#625C85;--a:#5B3FD9;--b:#0E9F86;--n:#E0405F;--line:rgba(27,23,64,.14)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Sora,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
 .blob{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.35;z-index:-1;animation:fl 18s ease-in-out infinite alternate}.b1{background:var(--a);top:-15vmax;left:-10vmax}.b2{background:var(--b);bottom:-18vmax;right:-12vmax;animation-delay:-8s}
@@ -28,6 +28,17 @@ textarea,input{font:inherit;width:100%;border:1px solid var(--line);border-radiu
 .land{max-width:1020px;margin:0 auto;padding:20px 18px 60px}.land h2{font-size:clamp(1.6rem,4vw,2.4rem);letter-spacing:-.03em;margin:64px 0 16px}.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.gr .glass{margin:0;transition:transform .25s}.gr .glass:hover{transform:translateY(-6px) rotate(-.4deg)}.ic{font-size:1.9rem}
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:8px 0}summary{cursor:pointer;font-weight:600}details p{color:var(--mute);margin:.6em 0 0}.glow{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;background:radial-gradient(var(--a),transparent 65%);opacity:.16;transform:translate(-50%,-50%);z-index:-1}
 #top{position:fixed;bottom:20px;left:20px;opacity:0;pointer-events:none;transition:.3s}#top.show{opacity:1;pointer-events:auto}.cn{font-size:2.2rem;font-weight:800;color:var(--b)}.ft{text-align:center;color:var(--mute);margin-top:60px}.ft a{color:var(--b)}@media(max-width:800px){.nl{display:none}}
+
+:root{--bg:#F7F5F0;--card:#FFFFFF;--ink:#1F2A24;--mute:#68716B;--a:#1F5C4A;--b:#B4833C;--n:#B5483A;--line:#E4E0D6}
+[data-theme=dark]{--bg:#141815;--card:#1C221E;--ink:#ECEFE9;--mute:#9AA39C;--a:#5FB89A;--b:#D9A55B;--n:#E27D6B;--line:#2B332E}
+body{font-family:Inter,system-ui,sans-serif}h1,h2,.q,.logo{font-family:Fraunces,Georgia,serif}.blob,.glow{display:none}
+h1{background:none;-webkit-text-fill-color:var(--ink);color:var(--ink);font-weight:600;letter-spacing:-.02em}h1 span{color:var(--a);font-style:italic;-webkit-text-fill-color:var(--a)}
+button,.btn{background:var(--a);box-shadow:none;border-radius:8px;font-weight:600}button:hover{transform:none;filter:brightness(1.12)}button.ghost{background:transparent;color:var(--ink)}
+.steps button{border-radius:8px;backdrop-filter:none}.steps button.on{background:var(--a);color:#fff}
+.glass{background:var(--card);backdrop-filter:none;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 28px -20px rgba(0,0,0,.25)}
+textarea,input{border-radius:8px;background:var(--card)}.ring .v{stroke:var(--a)}.bar i,.dots i.on{background:var(--a)}.sc,.cn{color:var(--a)}
+.ok{background:rgba(31,92,74,.1);color:var(--a)}.no{background:rgba(181,72,58,.1);color:var(--n)}.gr .glass:hover{transform:none;border-color:var(--a)}
+.stats div{border-radius:10px}.logo b{color:var(--b)}.ic{filter:grayscale(.3)}
 </style></head><body><div class="glow"></div><div class="blob b1"></div><div class="blob b2"></div>
 <main><header><span class="logo">Career<b>Pilot</b> AI</span><nav class="nl"><a href="#app">App</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav><div><b id="xp" style="margin-right:12px"></b><button class="ghost" id="th" aria-label="Toggle theme">◐ Theme</button></div></header>
 <h1>Land the job you<br><span id="tw">actually want.</span></h1><p class="lead">Match your resume to any job, close the skill gaps, then rehearse an AI mock interview built from that exact job description. Speak your answers, get scored, improve.</p>
@@ -43,7 +54,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:14px;p
 const $=s=>document.querySelector(s);let S=null,i=0,chart,tm,scores=[];
 const toast=m=>{$('#toast').textContent=m;$('#toast').style.display='block';setTimeout(()=>$('#toast').style.display='none',4000)};
 async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw new Error(j.detail||'Request failed');return j}
-$('#th').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme=='light'?'':'light'};
+$('#th').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme=='dark'?'':'dark'};
 const tab=t=>{document.querySelectorAll('.steps button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));['match','interview','progress','tools'].forEach(x=>$('#'+x).hidden=x!=t);if(t=='progress')prog()};
 document.querySelectorAll('.steps button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 const wc=()=>{$('#c1').textContent=($('#resume').value.trim().split(/\s+/).filter(Boolean).length)+' words';$('#c2').textContent=($('#jd').value.trim().split(/\s+/).filter(Boolean).length)+' words'};
@@ -53,7 +64,7 @@ $('#demo').onclick=()=>{$('#role').value='Data Scientist';$('#resume').value='Fi
 $('#go').onclick=async()=>{const b=$('#go');b.disabled=true;const msgs=['Reading your resume…','Comparing with the job…','Writing interview questions…'];let k=0;b.textContent=msgs[0];const iv=setInterval(()=>b.textContent=msgs[++k%3],1400);
 try{S=await post('/api/analyze',{resume:$('#resume').value,jd:$('#jd').value,role:$('#role').value||'Software Engineer'});i=0;scores=[];
 addXp(20);const v=S.score>=70?'Strong match. Polish and apply.':S.score>=45?'Promising. Close the gaps below.':'Big gaps. Build these skills first.';
-$('#out').innerHTML=`<div class="glass row" style="gap:30px"><div class="ring"><svg width="170" height="170"><defs><linearGradient id="g"><stop offset="0" stop-color="#8B7BFF"/><stop offset="1" stop-color="#3FE0C5"/></linearGradient></defs><circle class="t" cx="85" cy="85" r="70"/><circle class="v" id="rv" cx="85" cy="85" r="70"/></svg><b id="rn">0</b></div>
+$('#out').innerHTML=`<div class="glass row" style="gap:30px"><div class="ring"><svg width="170" height="170"><defs><linearGradient id="g"><stop offset="0" stop-color="#1F5C4A"/><stop offset="1" stop-color="#B4833C"/></linearGradient></defs><circle class="t" cx="85" cy="85" r="70"/><circle class="v" id="rv" cx="85" cy="85" r="70"/></svg><b id="rn">0</b></div>
 <div style="flex:1;min-width:250px"><h3 style="margin:0">${v}</h3><p class="lead" style="margin:4px 0">Skills you match</p><div>${S.matched.map((s,n)=>`<span class="chip ok" style="animation-delay:${n*60}ms">${s}</span>`).join('')||'None detected'}</div>
 <p class="lead" style="margin:10px 0 4px">Skills to add (tap to learn)</p><div>${S.missing.map((s,n)=>`<a class="chip no" target="_blank" rel="noopener" href="https://www.google.com/search?q=learn+${encodeURIComponent(s)}+for+beginners" style="animation-delay:${n*60}ms">${s} ↗</a>`).join('')||'None. Great fit!'}</div>
 <div class="row"><button onclick="tab('interview');ask()">Start mock interview →</button></div></div></div>`;
@@ -79,7 +90,7 @@ function addXp(n){let x=0;try{x=(+localStorage.getItem('xp')||0)+n;localStorage.
 drawTools();addXp(0);
 async function prog(){const d=await(await fetch('/api/progress')).json(),m=d.map(x=>x.match),iv=d.filter(x=>x.interview!=null).map(x=>x.interview),av=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):'–';
 $('#st').innerHTML=`<div><b>${d.length}</b>Sessions</div><div><b>${av(m)}</b>Avg match %</div><div><b>${av(iv)}</b>Avg interview %</div><div><b>${m.length?Math.round(Math.max(...m)):'–'}</b>Best match %</div>`;
-chart&&chart.destroy();chart=new Chart($('#ch'),{type:'line',data:{labels:d.map(x=>'#'+x.id+' '+x.role),datasets:[{label:'Resume match %',data:m,borderColor:'#8B7BFF',backgroundColor:'rgba(139,123,255,.2)',fill:true,tension:.35},{label:'Interview score %',data:d.map(x=>x.interview),borderColor:'#3FE0C5',tension:.35}]},options:{scales:{y:{min:0,max:100}}}})}
+chart&&chart.destroy();chart=new Chart($('#ch'),{type:'line',data:{labels:d.map(x=>'#'+x.id+' '+x.role),datasets:[{label:'Resume match %',data:m,borderColor:'#1F5C4A',backgroundColor:'rgba(31,92,74,.12)',fill:true,tension:.35},{label:'Interview score %',data:d.map(x=>x.interview),borderColor:'#B4833C',tension:.35}]},options:{scales:{y:{min:0,max:100}}}})}
 const W=['actually want.','deserve.','dream about.'];let wi=0,ci=0,dl=0;(function ty(){const w=W[wi];ci+=dl?-1:1;$('#tw').textContent=w.slice(0,ci);let t=dl?40:90;if(!dl&&ci==w.length){dl=1;t=1600}else if(dl&&ci==0){dl=0;wi=(wi+1)%W.length;t=300}setTimeout(ty,t)})();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');e.target.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n;let v=0;const t=setInterval(()=>{v+=Math.ceil(to/40);if(v>=to){v=to;clearInterval(t)}el.textContent=v+(el.dataset.s||'')},30)});io.unobserve(e.target)}),{threshold:.15});
 document.querySelectorAll('.rv').forEach(e=>io.observe(e));const gl=$('.glow');document.addEventListener('mousemove',e=>{gl.style.left=e.clientX+'px';gl.style.top=e.clientY+'px'});
