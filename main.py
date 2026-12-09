@@ -54,4 +54,15 @@ def progress():
     rows = db().execute("select s.id, s.role, s.score, s.created, avg(a.score) from sessions s left join answers a on a.sid=s.id group by s.id order by s.id").fetchall()
     return [dict(id=i, role=r, match=m, created=t, interview=round(v * 10, 1) if v is not None else None) for i, r, m, t, v in rows]
 
+class Tool(BaseModel): resume: str; jd: str; text: str = ""
+PROMPTS = {"cover": "Write a specific 3-paragraph cover letter under 220 words for this job, using only facts from the resume.",
+ "bullets": "Rewrite this resume bullet into 3 stronger ATS-friendly versions. Start with strong verbs and add measurable impact placeholders like [X%].",
+ "roadmap": "Create a 4-week learning roadmap to close the skill gaps between resume and job description. For each week give a goal, 3 concrete tasks and one mini project."}
+
+@app.post("/api/tool/{kind}")
+def tool(kind: str, t: Tool):
+    if kind not in PROMPTS: raise HTTPException(404, "Unknown tool")
+    r = llm(f"{PROMPTS[kind]}\nBullet: {t.text}\nJD: {t.jd[:3000]}\nResume: {t.resume[:3000]}\nReturn JSON {{\"result\": \"plain text, no markdown\"}}")
+    return {"result": str(r.get("result", ""))}
+
 app.mount("/", StaticFiles(directory="static", html=True), name="static")

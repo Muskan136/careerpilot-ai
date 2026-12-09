@@ -25,21 +25,22 @@ textarea,input{font:inherit;width:100%;border:1px solid var(--line);border-radiu
 .pulse{animation:pl 1.2s infinite}@keyframes pl{50%{opacity:.4}}#toast{position:fixed;bottom:20px;right:20px;background:var(--n);color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:9}
 @media(max-width:700px){.two{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div class="blob b1"></div><div class="blob b2"></div>
-<main><header><span class="logo">Career<b>Pilot</b> AI</span><button class="ghost" id="th" aria-label="Toggle theme">◐ Theme</button></header>
+<main><header><span class="logo">Career<b>Pilot</b> AI</span><div><b id="xp" style="margin-right:12px"></b><button class="ghost" id="th" aria-label="Toggle theme">◐ Theme</button></div></header>
 <h1>Land the job you<br>actually want.</h1><p class="lead">Match your resume to any job, close the skill gaps, then rehearse an AI mock interview built from that exact job description. Speak your answers, get scored, improve.</p>
-<div class="steps"><button data-t="match" class="on">1 · Match</button><button data-t="interview">2 · Interview</button><button data-t="progress">3 · Progress</button></div>
+<div class="steps"><button data-t="match" class="on">1 · Match</button><button data-t="interview">2 · Interview</button><button data-t="progress">3 · Progress</button><button data-t="tools">4 · Toolkit</button></div>
 <section id="match"><div class="glass"><input id="role" placeholder="Target role, e.g. Data Scientist" style="margin-bottom:12px">
 <div class="two"><div><span class="cnt" id="c1">0 words</span><textarea id="resume" placeholder="Paste your resume text, or upload a .txt file"></textarea></div><div><span class="cnt" id="c2">0 words</span><textarea id="jd" placeholder="Paste the job description"></textarea></div></div>
 <div class="row"><button id="go">Analyze match ⚡</button><label class="btn ghost" style="background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--ink)">Upload .txt<input type="file" id="up" accept=".txt" hidden></label><button class="ghost" id="demo">Try sample</button></div></div><div id="out"></div></section>
 <section id="interview" hidden><div class="glass" id="iv"><p class="lead">Run a match first. Your questions are generated from it.</p></div></section>
-<section id="progress" hidden><div class="glass"><div class="stats" id="st"></div><canvas id="ch" height="120" style="margin-top:16px"></canvas></div></section></main>
+<section id="tools" hidden><div class="glass"><div class="row" id="tl" style="margin:0 0 12px"></div><p class="lead" id="td"></p><textarea id="tin" placeholder="Paste one resume bullet, e.g. Built a website for a college event" style="min-height:90px" hidden></textarea>
+<div class="row"><button id="trun" onclick="runTool()">Generate</button><button class="ghost" id="cp" hidden>Copy</button></div><p id="tout" style="white-space:pre-wrap"></p></div></section><section id="progress" hidden><div class="glass"><div class="stats" id="st"></div><canvas id="ch" height="120" style="margin-top:16px"></canvas></div></section></main>
 <div id="toast" role="alert"></div>
 <script>
 const $=s=>document.querySelector(s);let S=null,i=0,chart,tm,scores=[];
 const toast=m=>{$('#toast').textContent=m;$('#toast').style.display='block';setTimeout(()=>$('#toast').style.display='none',4000)};
 async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw new Error(j.detail||'Request failed');return j}
 $('#th').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme=='light'?'':'light'};
-const tab=t=>{document.querySelectorAll('.steps button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));['match','interview','progress'].forEach(x=>$('#'+x).hidden=x!=t);if(t=='progress')prog()};
+const tab=t=>{document.querySelectorAll('.steps button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));['match','interview','progress','tools'].forEach(x=>$('#'+x).hidden=x!=t);if(t=='progress')prog()};
 document.querySelectorAll('.steps button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 const wc=()=>{$('#c1').textContent=($('#resume').value.trim().split(/\s+/).filter(Boolean).length)+' words';$('#c2').textContent=($('#jd').value.trim().split(/\s+/).filter(Boolean).length)+' words'};
 $('#resume').oninput=$('#jd').oninput=wc;
@@ -47,7 +48,7 @@ $('#up').onchange=e=>{const r=new FileReader();r.onload=()=>{$('#resume').value=
 $('#demo').onclick=()=>{$('#role').value='Data Scientist';$('#resume').value='Final-year computer science student. Built machine learning projects with Python, pandas, numpy and scikit-learn. Created a REST API with FastAPI and SQL database. Used git and basic docker. Strong in statistics and data structures.';$('#jd').value='We need a Data Scientist with Python, SQL, machine learning, deep learning, pytorch, nlp, llm, aws and docker experience. You will build models, deploy rest api services and communicate insights with tableau.';wc()};
 $('#go').onclick=async()=>{const b=$('#go');b.disabled=true;const msgs=['Reading your resume…','Comparing with the job…','Writing interview questions…'];let k=0;b.textContent=msgs[0];const iv=setInterval(()=>b.textContent=msgs[++k%3],1400);
 try{S=await post('/api/analyze',{resume:$('#resume').value,jd:$('#jd').value,role:$('#role').value||'Software Engineer'});i=0;scores=[];
-const v=S.score>=70?'Strong match. Polish and apply.':S.score>=45?'Promising. Close the gaps below.':'Big gaps. Build these skills first.';
+addXp(20);const v=S.score>=70?'Strong match. Polish and apply.':S.score>=45?'Promising. Close the gaps below.':'Big gaps. Build these skills first.';
 $('#out').innerHTML=`<div class="glass row" style="gap:30px"><div class="ring"><svg width="170" height="170"><defs><linearGradient id="g"><stop offset="0" stop-color="#8B7BFF"/><stop offset="1" stop-color="#3FE0C5"/></linearGradient></defs><circle class="t" cx="85" cy="85" r="70"/><circle class="v" id="rv" cx="85" cy="85" r="70"/></svg><b id="rn">0</b></div>
 <div style="flex:1;min-width:250px"><h3 style="margin:0">${v}</h3><p class="lead" style="margin:4px 0">Skills you match</p><div>${S.matched.map((s,n)=>`<span class="chip ok" style="animation-delay:${n*60}ms">${s}</span>`).join('')||'None detected'}</div>
 <p class="lead" style="margin:10px 0 4px">Skills to add (tap to learn)</p><div>${S.missing.map((s,n)=>`<a class="chip no" target="_blank" rel="noopener" href="https://www.google.com/search?q=learn+${encodeURIComponent(s)}+for+beginners" style="animation-delay:${n*60}ms">${s} ↗</a>`).join('')||'None. Great fit!'}</div>
@@ -62,9 +63,16 @@ $('#qq').textContent=S.questions[i];let s=0;tm=setInterval(()=>$('#tmr').textCon
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;$('#mic').onclick=()=>{if(!SR)return toast('Voice input needs Chrome or Edge');const r=new SR();r.lang='en-IN';r.interimResults=false;r.onresult=e=>{$('#ans').value+=' '+e.results[0][0].transcript};$('#mic').textContent='🎙 Listening…';r.onend=()=>$('#mic').textContent='🎤 Speak';r.start()};
 $('#ans').onkeydown=e=>{if(e.ctrlKey&&e.key=='Enter')$('#sub').click()};
 $('#sub').onclick=async()=>{if(!$('#ans').value.trim())return toast('Write or speak an answer first');clearInterval(tm);$('#sub').disabled=true;$('#sub').textContent='Scoring…';
-try{const e=await post('/api/evaluate/'+S.sid,{question:S.questions[i],answer:$('#ans').value});scores.push(e.score);
+try{const e=await post('/api/evaluate/'+S.sid,{question:S.questions[i],answer:$('#ans').value});scores.push(e.score);addXp(10+e.score);
 $('#fb').innerHTML=`<div class="glass"><div class="sc">${e.score}/10</div><div class="bar"><i id="bf"></i></div><p id="f1"></p><b>A stronger answer</b><p class="lead" id="f2"></p><button onclick="i++;ask()">${i+1<S.questions.length?'Next question →':'Finish'}</button></div>`;
 $('#f1').textContent=e.feedback;$('#f2').textContent=e.better_answer;requestAnimationFrame(()=>$('#bf').style.width=e.score*10+'%');$('#sub').remove()}catch(x){toast(x.message);$('#sub').disabled=false;$('#sub').textContent='Submit answer'}}}
+const TOOLS={cover:['Cover letter','Writes a tailored letter from your resume and the job description.',0],bullets:['Bullet booster','Turn a weak resume bullet into 3 stronger versions.',1],roadmap:['30-day roadmap','A week-by-week plan to close your missing skills.',0]};let tk='cover';
+function drawTools(){$('#tl').innerHTML=Object.entries(TOOLS).map(([k,v])=>`<button class="${k==tk?'':'ghost'}" onclick="tk='${k}';drawTools()">${v[0]}</button>`).join('');$('#td').textContent=TOOLS[tk][1];$('#tin').hidden=!TOOLS[tk][2];$('#tout').textContent='';$('#cp').hidden=true}
+async function runTool(){if(!$('#resume').value||!$('#jd').value)return toast('Add your resume and job description in step 1 first');if(tk=='bullets'&&!$('#tin').value.trim())return toast('Paste a bullet first');const b=$('#trun');b.disabled=true;b.textContent='Writing…';
+try{const r=await post('/api/tool/'+tk,{resume:$('#resume').value,jd:$('#jd').value,text:$('#tin').value});$('#tout').textContent=r.result;$('#cp').hidden=false;addXp(15)}catch(e){toast(e.message)}b.disabled=false;b.textContent='Generate'}
+$('#cp').onclick=()=>{navigator.clipboard.writeText($('#tout').textContent);toast('Copied to clipboard')};
+function addXp(n){let x=0;try{x=(+localStorage.getItem('xp')||0)+n;localStorage.setItem('xp',x)}catch(e){x=n}$('#xp').textContent='⭐ Lv '+(Math.floor(x/100)+1)+' · '+x+' XP'}
+drawTools();addXp(0);
 async function prog(){const d=await(await fetch('/api/progress')).json(),m=d.map(x=>x.match),iv=d.filter(x=>x.interview!=null).map(x=>x.interview),av=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):'–';
 $('#st').innerHTML=`<div><b>${d.length}</b>Sessions</div><div><b>${av(m)}</b>Avg match %</div><div><b>${av(iv)}</b>Avg interview %</div><div><b>${m.length?Math.round(Math.max(...m)):'–'}</b>Best match %</div>`;
 chart&&chart.destroy();chart=new Chart($('#ch'),{type:'line',data:{labels:d.map(x=>'#'+x.id+' '+x.role),datasets:[{label:'Resume match %',data:m,borderColor:'#8B7BFF',backgroundColor:'rgba(139,123,255,.2)',fill:true,tension:.35},{label:'Interview score %',data:d.map(x=>x.interview),borderColor:'#3FE0C5',tension:.35}]},options:{scales:{y:{min:0,max:100}}}})}
