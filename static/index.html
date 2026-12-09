@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CareerPilot AI — Resume Match & Mock Interviews</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#F6F1EA;--card:#fff;--ink:#1D1A2F;--mute:#6B6580;--a:#5B3FD9;--g:#1F9D6B;--n:#E0533D;--line:#E6DFD3}
+@media(prefers-color-scheme:dark){:root{--bg:#121020;--card:#1D1A30;--ink:#EEEAF8;--mute:#A49EBD;--a:#9B85FF;--g:#3FCF95;--n:#FF7A5F;--line:#2E2A48;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Sora,system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:28px 20px}
+h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.05;letter-spacing:-.03em;margin:.2em 0}.lead{color:var(--mute);max-width:60ch}
+nav{display:flex;gap:8px;margin:20px 0}nav button{background:transparent;color:var(--a);border:1px solid var(--a)}nav button.on{background:var(--a);color:#fff}
+button{font:inherit;background:var(--a);color:#fff;border:0;border-radius:999px;padding:10px 20px;cursor:pointer}button:disabled{opacity:.5}
+textarea,input{font:inherit;width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}textarea{min-height:170px}
+:focus-visible{outline:3px solid var(--n);outline-offset:2px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px}
+.ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:2.2rem;font-weight:800;transition:background 1s}
+.ring span{background:var(--card);width:118px;height:118px;border-radius:50%;display:grid;place-items:center}
+.chip{display:inline-block;padding:4px 12px;border-radius:999px;margin:3px;font-size:.85rem}.ok{background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g)}.no{background:color-mix(in srgb,var(--n) 18%,transparent);color:var(--n)}
+.q{font-weight:600;font-size:1.1rem}.score{font-size:2rem;font-weight:800;color:var(--a)}.dots{display:flex;gap:6px;margin:10px 0}.dots i{width:28px;height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--a)}
+#toast{position:fixed;bottom:20px;right:20px;background:var(--n);color:#fff;padding:10px 16px;border-radius:10px;display:none}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>CareerPilot AI</h1><p class="lead">Match your resume to any job, close the skill gaps, then practise an AI mock interview built from that job description, with a score and model answer for every reply.</p>
+<nav><button data-t="match" class="on">1. Match</button><button data-t="interview">2. Interview</button><button data-t="progress">3. Progress</button></nav>
+<section id="match"><input id="role" placeholder="Target role, e.g. Data Scientist" style="margin-bottom:12px"><div class="two"><textarea id="resume" placeholder="Paste your resume text"></textarea><textarea id="jd" placeholder="Paste the job description"></textarea></div>
+<p><button id="go">Analyze match</button></p><div id="out"></div></section>
+<section id="interview" hidden><div class="card" id="iv"><p class="lead">Run a match first. Your interview questions are generated from it.</p></div></section>
+<section id="progress" hidden><div class="card"><canvas id="ch" height="120"></canvas></div><div id="hist"></div></section>
+</main><div id="toast" role="alert"></div>
+<script>
+const $=s=>document.querySelector(s);let S=null,i=0,chart;
+const toast=m=>{$('#toast').textContent=m;$('#toast').style.display='block';setTimeout(()=>$('#toast').style.display='none',4000)};
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw new Error(j.detail||'Request failed');return j}
+const tab=t=>{document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));['match','interview','progress'].forEach(x=>$('#'+x).hidden=x!=t);if(t=='progress')prog()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$('#go').onclick=async()=>{$('#go').disabled=true;$('#go').textContent='Analyzing…';try{S=await post('/api/analyze',{resume:$('#resume').value,jd:$('#jd').value,role:$('#role').value||'Software Engineer'});i=0;
+const c=S.score>=70?'var(--g)':S.score>=45?'var(--a)':'var(--n)';
+$('#out').innerHTML=`<div class="card" style="display:flex;gap:28px;flex-wrap:wrap;align-items:center"><div class="ring" style="background:conic-gradient(${c} ${S.score}%,var(--line) 0)"><span>${Math.round(S.score)}</span></div>
+<div style="flex:1;min-width:240px"><b>Skills you match</b><div>${S.matched.map(s=>`<span class="chip ok">${s}</span>`).join('')||'None detected'}</div><b>Skills to add</b><div>${S.missing.map(s=>`<span class="chip no">${s}</span>`).join('')||'None. Great fit!'}</div>
+<p><button onclick="tab('interview');ask()">Start mock interview →</button></p></div></div>`}catch(e){toast(e.message)}$('#go').disabled=false;$('#go').textContent='Analyze match'};
+function ask(){if(!S)return;if(i>=S.questions.length){$('#iv').innerHTML=`<p class="q">Interview complete 🎉</p><button onclick="tab('progress')">See progress</button>`;return}
+$('#iv').innerHTML=`<div class="dots">${S.questions.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><p class="q"></p><textarea id="ans" placeholder="Type your answer like you would say it"></textarea><p><button id="sub">Submit answer</button> <button onclick="i++;ask()" style="background:transparent;color:var(--a)">Skip</button></p><div id="fb"></div>`;
+$('#iv .q').textContent=`Q${i+1}. ${S.questions[i]}`;
+$('#sub').onclick=async()=>{if(!$('#ans').value.trim())return toast('Write an answer first');$('#sub').disabled=true;$('#sub').textContent='Scoring…';try{const e=await post('/api/evaluate/'+S.sid,{question:S.questions[i],answer:$('#ans').value});
+$('#fb').innerHTML=`<div class="card"><div class="score">${e.score}/10</div><p></p><b>Stronger answer</b><p class="lead"></p><button onclick="i++;ask()">Next question →</button></div>`;
+const p=$('#fb').querySelectorAll('p');p[0].textContent=e.feedback;p[1].textContent=e.better_answer;$('#sub').remove()}catch(x){toast(x.message);$('#sub').disabled=false;$('#sub').textContent='Submit answer'}}}
+async function prog(){const d=await (await fetch('/api/progress')).json();chart&&chart.destroy();
+chart=new Chart($('#ch'),{type:'line',data:{labels:d.map(x=>'#'+x.id+' '+x.role),datasets:[{label:'Resume match %',data:d.map(x=>x.match),borderColor:'#5B3FD9',tension:.3},{label:'Interview score %',data:d.map(x=>x.interview),borderColor:'#1F9D6B',tension:.3}]},options:{scales:{y:{min:0,max:100}}}});
+$('#hist').innerHTML=d.length?'':'<p class="lead">No sessions yet.</p>'}
+</script></body></html>
